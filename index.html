@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agnieszka Special for You</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#f5c400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agnieszka">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: рабочий складской инструмент — коротко, крупно, без украшений
+IDEA: складская бирка/накладная: жёлтая лента, чёрная печать
+PICTURE: сам инструмент — два «ящика» для файлов и таблица результата
+COLOUR and TYPE: белый, чёрная печать, сигнально-жёлтый акцент; Archivo
+LAYOUT: одна колонка, шаги 1-2, итоги, фильтры, таблица
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#16140f,#f1eee6);--mute:light-dark(#6b675d,#a39f94);--line:light-dark(#e4e0d6,#2c2a26);--card:light-dark(#f7f5ef,#1c1b18);--y:#f5c400;--ok:light-dark(#1d7a3a,#5cc77d);--warn:light-dark(#b45309,#f0a14a);--bad:light-dark(#b91c1c,#f26d6d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--y);color:#16140f;padding:18px max(5vw,16px) 16px}
+.top h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:6px 0 0;font-size:15px}
+.demo{margin-top:10px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid #16140f;background:transparent;color:#16140f;font:600 14px Archivo,sans-serif;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px}
+.box.done{border-color:var(--ink)}
+.box h2{margin:0 0 4px;font-size:19px;display:flex;gap:10px;align-items:center}
+.n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:2px dashed var(--mute);border-radius:12px;cursor:pointer;font-weight:600;text-align:center;padding:10px}
+.pick:focus-within{outline:3px solid var(--y)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.fname{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+label.f{font-size:13px;color:var(--mute);display:block}
+select,input[type=search],textarea{width:100%;font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:6px;margin-top:12px}
+.add input{width:100%;font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.or{font-size:13px;color:var(--mute);margin:10px 0 4px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0 12px}
+.sum button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 6px;cursor:pointer;font:inherit;text-align:center;min-height:64px}
+.sum button.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sum b{display:block;font-size:clamp(20px,5vw,28px);line-height:1.1;font-variant-numeric:tabular-nums}
+.sum span{font-size:13px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.bar input{flex:1 1 200px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:600 15px Archivo,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.art{font-weight:600;overflow-wrap:anywhere}
+.st{font-weight:600;white-space:nowrap}
+.s-ok{color:var(--ok)}.s-low,.s-zero{color:var(--warn)}.s-no{color:var(--bad)}
+.st{white-space:normal}
+.codes{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;border:2px dashed var(--line);border-radius:14px;margin-top:20px}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.msg.show{opacity:1}
+.opts{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:12px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:32px}
+.opts input{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.msg{transition:none}}
+@media(max-width:600px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px;font-weight:400}.stack td:empty{display:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+</head>
+<body>
+<header class="top">
+<h1>Agnieszka Special for You</h1>
+<p>Сверка со складом: что есть и сколько.</p>
+<button class="demo" id="demo">Показать на примере</button>
+</header>
+<main>
+<div class="steps">
+<section class="box" id="b1">
+<h2><span class="n">1</span>Остатки склада</h2>
+<p class="hint">Excel (.xlsx, .xls) или CSV. Нужны колонки «артикул» и «остаток».</p>
+<label class="pick"><input type="file" id="f1" accept=".xlsx,.xls,.csv,.ods,.txt">Выбрать файл остатков</label>
+<div class="fname" id="n1"></div>
+<div class="cols" id="c1"></div>
+</section>
+<section class="box" id="b2">
+<h2><span class="n">2</span>Что нужно заказать</h2>
+<p class="hint">Agnieszka, всё для тебя! Можешь сфоткать список, прописать артикулы вручную или загрузить Excel файл.</p>
+<div class="ways">
+<label class="pick"><input type="file" id="fp" accept="image/*">Фото списка</label>
+<label class="pick"><input type="file" id="f2" accept=".xlsx,.xls,.csv,.ods,.txt">Excel файл</label>
+</div>
+<div class="fname" id="ocrst"></div>
+<div class="fname" id="n2"></div>
+<div class="cols" id="c2"></div>
+<div class="add"><input id="one" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Артикул"><input id="oneq" type="number" inputmode="numeric" min="0" placeholder="Кол-во"><button class="btn" id="addb">Добавить</button></div>
+<label class="f" for="paste" style="margin-top:10px">Список артикулов (можно исправлять; «артикул ; кол-во»):</label>
+<textarea id="paste" placeholder="A-1001&#10;A-1002 ; 5"></textarea>
+</section>
+</div>
+<div class="opts">
+<label><input type="checkbox" id="oSp" checked>Не учитывать пробелы и регистр</label>
+<label><input type="checkbox" id="oZ">Не учитывать нули в начале</label>
+</div>
+<div id="out"><div class="empty">Загрузите оба файла — результат появится здесь.</div></div>
+</main>
+<div class="msg" id="msg"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KW={art:['артикул','арт','код','sku','article','art','код товара','модель','штрихкод','barcode','vendor'],qty:['остаток','остатки','кол','кол-во','количество','наличие','qty','quantity','stock','шт','свободно','доступно','заказ','нужно','потребность'],name:['тмц','наименование','название','товар','номенклатура','name','описание']};
+const S={stock:null,order:null,filter:'all',q:''};
+
+function score(cell,k){const t=String(cell??'').toLowerCase().trim();if(!t)return 0;return KW[k].some(w=>t===w)?3:KW[k].some(w=>t.includes(w))?1:0}
+function findHeader(rows){let best=0,bi=0;for(let i=0;i<Math.min(rows.length,25);i++){let s=0;for(const c of rows[i]||[])s+=Math.max(score(c,'art'),score(c,'qty'),score(c,'name'));if(s>best){best=s;bi=i}}return bi}
+function guess(head,k,skip){let b=-1,bs=0;head.forEach((h,i)=>{if(skip.includes(i))return;const s=score(h,k);if(s>bs){bs=s;b=i}});return b}
+
+function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>{try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];res(XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}))}catch(err){rej(err)}};r.onerror=rej;r.readAsArrayBuffer(file)})}
+
+function setup(which,rows,fname){
+  const hi=findHeader(rows);const head=(rows[hi]||[]).map((h,i)=>String(h).trim()||('Колонка '+(i+1)));
+  const a=guess(head,'art',[]);const q=guess(head,'qty',[a]);const nm=guess(head,'name',[a,q]);const a2=which==='stock'?guess(head,'art',[a,q,nm]):-1;
+  const d={rows,hi,head,art:a<0?0:a,art2:a2,qty:q,name:nm};
+  S[which]=d;$(which==='stock'?'n1':'n2').textContent='✓ '+fname+' — строк: '+Math.max(0,rows.length-hi-1);
+  $(which==='stock'?'b1':'b2').classList.add('done');
+  renderCols(which);run();
+}
+function opts(head,sel,none){return (none?`<option value="-1"${sel<0?' selected':''}>— нет —</option>`:'')+head.map((h,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(h)}</option>`).join('')}
+function renderCols(which){
+  const d=S[which],box=$(which==='stock'?'c1':'c2');
+  box.innerHTML=`<div><label class="f">Артикул</label><select data-k="art">${opts(d.head,d.art)}</select></div>
+  <div><label class="f">${which==='stock'?'Остаток':'Нужно, шт'}</label><select data-k="qty">${opts(d.head,d.qty,true)}</select></div>
+  ${which==='stock'?`<div><label class="f">Артикул 2 (тоже искать)</label><select data-k="art2">${opts(d.head,d.art2,true)}</select></div><div><label class="f">Наименование</label><select data-k="name">${opts(d.head,d.name,true)}</select></div>`:''}
+  <div><label class="f">Строка заголовка</label><select data-k="hi">${d.rows.slice(0,25).map((r,i)=>`<option value="${i}"${i===d.hi?' selected':''}>${i+1}: ${esc(r.filter(String).slice(0,3).join(' | ').slice(0,40))}</option>`).join('')}</select></div>`;
+  box.querySelectorAll('select').forEach(s=>s.onchange=()=>{const k=s.dataset.k;d[k]=+s.value;if(k==='hi'){d.head=(d.rows[d.hi]||[]).map((h,i)=>String(h).trim()||('Колонка '+(i+1)));renderCols(which)}run()});
+}
+
+function norm(v){let s=v;if(typeof s==='number')s=String(s);s=String(s??'').trim();if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,'');if($('oSp').checked)s=s.replace(/\s+/g,'').toUpperCase();if($('oZ').checked)s=s.replace(/^0+(?=.)/,'');return s}
+function num(v){if(typeof v==='number')return v;const s=String(v??'').replace(/\s/g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n}
+
+function orderItems(){
+  const items=[];const d=S.order;
+  if(d){for(let i=d.hi+1;i<d.rows.length;i++){const r=d.rows[i];const raw=r[d.art];if(String(raw??'').trim()==='')continue;items.push({raw:String(raw).trim(),need:d.qty>=0?num(r[d.qty]):null})}}
+  for(const line of $('paste').value.split(/\n/)){const t=line.trim();if(!t)continue;const p=t.split(/[;\t]|\s{2,}/);items.push({raw:p[0].trim(),need:p[1]!=null&&p[1].trim()!==''?num(p[1]):null})}
+  return items;
+}
+function stockMap(){const d=S.stock,map=new Map();if(!d)return map;
+  for(let i=d.hi+1;i<d.rows.length;i++){const r=d.rows[i];const k=norm(r[d.art]);const k2=d.art2>=0?norm(r[d.art2]):'';if(!k&&!k2)continue;
+    const e=(k&&map.get(k))||(k2&&map.get(k2))||{qty:0,name:'',raw:String(r[d.art]??'').trim()||String(r[d.art2]).trim(),raw2:d.art2>=0?String(r[d.art2]??'').trim():''};
+    e.qty+=d.qty>=0?num(r[d.qty]):1;if(!e.name&&d.name>=0)e.name=String(r[d.name]??'').trim();
+    if(k)map.set(k,e);if(k2)map.set(k2,e)}
+  return map}
+function run(){
+  const items=orderItems();
+  if(!S.stock||!items.length){$('out').innerHTML=`<div class="empty">${!S.stock?'Загрузите файл остатков (шаг 1).':'Добавьте артикулы: фото, Excel или вручную (шаг 2).'}</div>`;return}
+  const map=stockMap();const agg=new Map();
+  for(const it of items){const k=norm(it.raw);if(!k)continue;const e=agg.get(k)||{raw:it.raw,need:null};if(it.need!=null)e.need=(e.need||0)+it.need;agg.set(k,e)}
+  S.res=[...agg].map(([k,e])=>{const s=map.get(k);let st,txt;
+    if(!s){st='no';txt='Нет такого артикула'}
+    else if(s.qty<=0){st='zero';txt='Остаток 0'}
+    else if(e.need!=null&&s.qty<e.need){st='low';txt='Можно заказать '+fmt(s.qty)+' из '+fmt(e.need)}
+    else{st='ok';txt='Есть '+fmt(s.qty)+' шт.'}
+    return{art:e.raw,name:s?s.name:'',codes:s?[s.raw,s.raw2].filter(x=>x&&norm(x)!==k).join(' / '):'',need:e.need,have:s?s.qty:null,st,txt}});
+  draw();
+}
+const fmt=n=>n==null?'':Number.isInteger(n)?n.toLocaleString('ru-RU'):n.toLocaleString('ru-RU',{maximumFractionDigits:3});
+function draw(){
+  const R=S.res,c={all:R.length,ok:0,low:0,zero:0,no:0};R.forEach(r=>c[r.st]++);
+  const hasNeed=R.some(r=>r.need!=null);
+  const q=S.q.trim().toLowerCase();
+  const match=r=>S.filter==='all'||(S.filter==='ok'?(r.st==='ok'||r.st==='low'):r.st===S.filter);
+  const list=R.filter(r=>match(r)&&(!q||r.art.toLowerCase().includes(q)||r.name.toLowerCase().includes(q)));
+  const btn=(k,n,t)=>`<button data-f="${k}" class="${S.filter===k?'on':''}"><b>${n}</b><span>${t}</span></button>`;
+  $('out').innerHTML=`<div class="sum">${btn('all',c.all,'Всего')}${btn('ok',c.ok+c.low,'Есть на складе')}${btn('zero',c.zero,'Остаток 0')}${btn('no',c.no,'Нет артикула')}</div>
+  <div class="bar"><input type="search" id="q" placeholder="Поиск по артикулу или названию" value="${esc(S.q)}"><button class="btn" id="xl">Выгрузить в Excel</button><button class="btn alt" id="cp">Копировать</button><button class="btn alt" id="clr">Очистить список</button></div>
+  <table class="stack"><thead><tr><th>Артикул</th><th>Наименование</th>${hasNeed?'<th class="num">Нужно</th>':''}<th class="num">На складе</th><th>Результат</th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td class="art" data-l="Артикул">${esc(r.art)}</td><td data-l="Наименование">${esc(r.name)}${r.codes?`<div class="codes">${esc(r.codes)}</div>`:''}</td>${hasNeed?`<td class="num" data-l="Нужно">${fmt(r.need)}</td>`:''}<td class="num" data-l="На складе">${r.have==null?'—':fmt(r.have)}</td><td class="st s-${r.st}" data-l="Результат">${esc(r.txt)}</td></tr>`).join('')||`<tr><td colspan="5" style="text-align:center;color:var(--mute)">Ничего не найдено</td></tr>`}
+  </tbody></table>`;
+  $('out').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;draw()});
+  const qi=$('q');qi.oninput=()=>{S.q=qi.value;const p=qi.selectionStart;draw();const n=$('q');n.focus();n.setSelectionRange(p,p)};
+  $('xl').onclick=exportX;
+  $('cp').onclick=()=>{const h=['Артикул','Наименование'].concat(hasNeed?['Нужно']:[],['На складе','Результат']);const lines=[h.join('\t')].concat(list.map(r=>[r.art,r.name].concat(hasNeed?[r.need??'']:[],[r.have==null?'':r.have,r.txt]).join('\t')));navigator.clipboard.writeText(lines.join('\n')).then(()=>toast('Скопировано: '+list.length+' строк. Вставьте в Excel'),()=>toast('Не удалось скопировать'))};
+  $('clr').onclick=()=>{S.order=null;$('paste').value='';$('f2').value='';$('n2').textContent='';$('c2').innerHTML='';$('ocrst').textContent='';$('b2').classList.remove('done');S.filter='all';S.q='';try{localStorage.removeItem('sk_list')}catch(e){}run()};
+}
+async function exportX(){
+  const rows=(S.res||[]).filter(r=>r.st==='ok'||r.st==='low');
+  if(!rows.length){toast('Нет артикулов, которые есть на складе');return}
+  if(typeof XLSX==='undefined'){toast('Нужен интернет для первого запуска');return}
+  const aoa=[['Артикул','Наименование','Количество на складе']].concat(rows.map(r=>[r.art,r.name,r.have]));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:22},{wch:70},{wch:22}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Наличие');
+  const d=new Date(),p=n=>String(n).padStart(2,'0');const name='Наличие_'+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'.xlsx';
+  const file=new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);toast('Сохранено: '+name+' ('+rows.length+' строк)')}catch(e){toast('Не удалось сохранить файл')}
+}
+let tt;function toast(t){const m=$('msg');m.textContent=t;m.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>m.classList.remove('show'),2500)}
+
+async function onFile(inp,which){const f=inp.files[0];if(!f)return;try{if(typeof XLSX==='undefined')throw new Error('lib');const rows=await readFile(f);if(!rows.length)throw new Error('empty');setup(which,rows,f.name)}catch(e){toast('Не получилось прочитать файл')}}
+$('f1').onchange=()=>onFile($('f1'),'stock');
+$('f2').onchange=()=>onFile($('f2'),'order');
+let pt;$('paste').oninput=()=>{clearTimeout(pt);pt=setTimeout(()=>{save();run()},300)};
+function save(){try{localStorage.setItem('sk_list',$('paste').value)}catch(e){}}
+try{const v=localStorage.getItem('sk_list');if(v)$('paste').value=v}catch(e){}
+function appendLines(arr){const t=$('paste');const cur=t.value.replace(/\s+$/,'');t.value=(cur?cur+'\n':'')+arr.join('\n');save();run()}
+function addOne(){const a=$('one').value.trim();if(!a)return;const q=$('oneq').value.trim();appendLines([q?a+' ; '+q:a]);$('one').value='';$('oneq').value='';$('one').focus();toast('Добавлено: '+a)}
+$('addb').onclick=addOne;$('one').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOne()}};$('oneq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOne()}};
+const CAN={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',Z:'2',G:'6','|':'1'};
+const canon=t=>String(t).toUpperCase().replace(/\s+/g,'').replace(/[OQDILSBZG|]/g,c=>CAN[c]);
+function extract(text){const map=stockMap();const out=[],seen=new Set();
+  const push=a=>{const k=norm(a);if(k&&!seen.has(k)){seen.add(k);out.push(a)}};
+  const keys=[];if(map.size){const done=new Set();for(const [k,e] of map){if(k.length<4)continue;keys.push({c:canon(k),raw:k===norm(e.raw)?e.raw:e.raw2})}keys.sort((x,y)=>y.c.length-x.c.length)}
+  for(const line of text.split(/\n/)){if(!line.trim())continue;
+    let L=canon(line),hit=false;
+    for(const k of keys){if(k.c.length>L.length)continue;const p=L.indexOf(k.c);if(p<0)continue;
+      const prev=L[p-1],next=L[p+k.c.length];
+      if(/\d/.test(k.c[0])&&prev&&/\d/.test(prev))continue;if(/\d/.test(k.c[k.c.length-1])&&next&&/\d/.test(next))continue;
+      push(k.raw);hit=true;L=L.slice(0,p)+'#'.repeat(k.c.length)+L.slice(p+k.c.length)}
+    if(hit)continue;
+    for(let t of line.split(/[\s,;|]+/)){t=t.replace(/^[^A-Za-z0-9(]+|[^A-Za-z0-9)]+$/g,'');if(t.length>=4&&/\d/.test(t))push(t)}}
+  return out}
+async function prep(file){let bmp;try{bmp=await createImageBitmap(file)}catch(e){bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
+  const sc=Math.min(1,2200/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+  const x=c.getContext('2d');x.drawImage(bmp,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let g=.299*p[i]+.587*p[i+1]+.114*p[i+2];g=Math.max(0,Math.min(255,(g-128)*1.5+128));p[i]=p[i+1]=p[i+2]=g}
+  x.putImageData(d,0,0);return c}
+let wk=null;
+$('fp').onchange=async()=>{const f=$('fp').files[0];if(!f)return;const st=$('ocrst');
+  if(typeof Tesseract==='undefined'){st.textContent='Распознавание не загрузилось — нужен интернет при первом запуске.';return}
+  try{st.textContent='Готовлю распознавание…';
+    if(!wk)wk=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')st.textContent='Читаю фото… '+Math.round(m.progress*100)+'%';else if(m.status&&m.status.includes('load'))st.textContent='Загружаю распознавание (только первый раз)…'}});
+    const img=await prep(f);const {data:{text}}=await wk.recognize(img);const arts=extract(text);
+    if(!arts.length){st.textContent='На фото не нашлось артикулов. Попробуйте снять ближе и ровнее.';return}
+    appendLines(arts);st.textContent='✓ С фото добавлено артикулов: '+arts.length+'. Проверьте список ниже — можно исправить.';$('b2').classList.add('done')
+  }catch(e){st.textContent='Не получилось прочитать фото. Попробуйте ещё раз.'}finally{$('fp').value=''}};
+$('demo').onclick=()=>{setup('stock',[['Артикул','Наименование','Остаток'],['A-1001','Фильтр масляный',24],['A-1002','Фильтр воздушный',3],['B-2050','Колодки тормозные',0],['C-3300','Свеча зажигания',120],['D-0450','Ремень ГРМ',7]],'пример_склад.xlsx');$('paste').value='A-1001\nA-1002 ; 5\nB-2050\nC-3300 ; 40\nX-9999';save();run();toast('Загружен пример');$('out').scrollIntoView({behavior:'smooth'})};
+if(S.stock===null)run();
+$('oSp').onchange=run;$('oZ').onchange=run;
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
