@@ -43,6 +43,11 @@ label.f{font-size:13px;color:var(--mute);display:block}
 select,input[type=search],textarea{width:100%;font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{min-height:90px;resize:vertical}
 select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+.voice{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:6px;margin-top:8px}
+.voice select{min-height:44px}
+#mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.vbox{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg);border:2px solid var(--bad);font-size:15px}
+.vbuf b{font-size:20px;letter-spacing:.05em;font-variant-numeric:tabular-nums}
 .ways{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .add{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:6px;margin-top:12px}
 .add input{width:100%;font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -102,14 +107,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <div class="fname" id="ocrst"></div>
 <div class="fname" id="n2"></div>
 <div class="cols" id="c2"></div>
-<div class="add"><input id="one" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="Артикул"><input id="oneq" type="number" inputmode="numeric" min="0" placeholder="Кол-во"><button class="btn" id="addb">Добавить</button></div>
-<label class="f" for="paste" style="margin-top:10px">Список артикулов (можно исправлять; «артикул ; кол-во»):</label>
-<textarea id="paste" placeholder="A-1001&#10;A-1002 ; 5"></textarea>
+<div class="add"><input id="one" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Артикул"><input id="oneq" type="number" inputmode="numeric" min="0" placeholder="Кол-во"><button class="btn" id="addb">Добавить</button></div>
+<div class="voice"><button class="btn alt" id="mic" type="button">Диктовать голосом</button><select id="vlang" aria-label="Язык диктовки"><option value="uk-UA">Українська</option><option value="ru-RU">Русский</option><option value="pl-PL">Polski</option><option value="en-US">English</option></select></div>
+<div class="vbox" id="vbox" hidden><div id="vheard">Говорите артикул…</div><div class="vbuf">Набрано: <b id="vbuf">—</b></div><div class="hint" style="margin:4px 0 0">Скажите цифры артикула, после 8 цифр он добавится сам. «Следующий», «наступний», «następny» или «next» начинают новый артикул.</div></div>
+<label class="f" for="paste" style="margin-top:10px">Список артикулов (8 цифр; повторы убираются сами; можно «артикул ; кол-во»):</label>
+<textarea id="paste" placeholder="30529645&#10;31736072 ; 5"></textarea>
 </section>
 </div>
 <div class="opts">
 <label><input type="checkbox" id="oSp" checked>Не учитывать пробелы и регистр</label>
-<label><input type="checkbox" id="oZ">Не учитывать нули в начале</label>
+
 </div>
 <div id="out"><div class="empty">Загрузите оба файла — результат появится здесь.</div></div>
 </main>
@@ -145,13 +152,15 @@ function renderCols(which){
   box.querySelectorAll('select').forEach(s=>s.onchange=()=>{const k=s.dataset.k;d[k]=+s.value;if(k==='hi'){d.head=(d.rows[d.hi]||[]).map((h,i)=>String(h).trim()||('Колонка '+(i+1)));renderCols(which)}run()});
 }
 
-function norm(v){let s=v;if(typeof s==='number')s=String(s);s=String(s??'').trim();if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,'');if($('oSp').checked)s=s.replace(/\s+/g,'').toUpperCase();if($('oZ').checked)s=s.replace(/^0+(?=.)/,'');return s}
+const VALID=/^3[0-7]\d{6}$/;
+function norm(v){let s=v;if(typeof s==='number')s=String(s);s=String(s??'').trim();if(/^\d+\.0+$/.test(s))s=s.replace(/\.0+$/,'');if($('oSp').checked)s=s.replace(/\s+/g,'').toUpperCase();return s}
 function num(v){if(typeof v==='number')return v;const s=String(v??'').replace(/\s/g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?0:n}
 
+function clean(v){const t=String(v??'').trim();const d=t.replace(/[\s.\-]/g,'');return /^\d+$/.test(d)?d:t}
 function orderItems(){
   const items=[];const d=S.order;
-  if(d){for(let i=d.hi+1;i<d.rows.length;i++){const r=d.rows[i];const raw=r[d.art];if(String(raw??'').trim()==='')continue;items.push({raw:String(raw).trim(),need:d.qty>=0?num(r[d.qty]):null})}}
-  for(const line of $('paste').value.split(/\n/)){const t=line.trim();if(!t)continue;const p=t.split(/[;\t]|\s{2,}/);items.push({raw:p[0].trim(),need:p[1]!=null&&p[1].trim()!==''?num(p[1]):null})}
+  if(d){for(let i=d.hi+1;i<d.rows.length;i++){const r=d.rows[i];const raw=r[d.art];if(String(raw??'').trim()==='')continue;items.push({raw:clean(raw),need:d.qty>=0?num(r[d.qty]):null})}}
+  for(const line of $('paste').value.split(/\n/)){const t=line.trim();if(!t)continue;const p=t.split(/[;\t]|\s{2,}/);items.push({raw:clean(p[0]),need:p[1]!=null&&p[1].trim()!==''?num(p[1]):null})}
   return items;
 }
 function stockMap(){const d=S.stock,map=new Map();if(!d)return map;
@@ -166,7 +175,8 @@ function run(){
   const map=stockMap();const agg=new Map();
   for(const it of items){const k=norm(it.raw);if(!k)continue;const e=agg.get(k)||{raw:it.raw,need:null};if(it.need!=null)e.need=(e.need||0)+it.need;agg.set(k,e)}
   S.res=[...agg].map(([k,e])=>{const s=map.get(k);let st,txt;
-    if(!s){st='no';txt='Нет такого артикула'}
+    if(!VALID.test(k)){st='no';txt=s?'Неверный артикул':'Неверный артикул (нужно 8 цифр, 30–37…)'}
+    else if(!s){st='no';txt='Нет такого артикула'}
     else if(s.qty<=0){st='zero';txt='Остаток 0'}
     else if(e.need!=null&&s.qty<e.need){st='low';txt='Можно заказать '+fmt(s.qty)+' из '+fmt(e.need)}
     else{st='ok';txt='Есть '+fmt(s.qty)+' шт.'}
@@ -212,22 +222,26 @@ $('f2').onchange=()=>onFile($('f2'),'order');
 let pt;$('paste').oninput=()=>{clearTimeout(pt);pt=setTimeout(()=>{save();run()},300)};
 function save(){try{localStorage.setItem('sk_list',$('paste').value)}catch(e){}}
 try{const v=localStorage.getItem('sk_list');if(v)$('paste').value=v}catch(e){}
-function appendLines(arr){const t=$('paste');const cur=t.value.replace(/\s+$/,'');t.value=(cur?cur+'\n':'')+arr.join('\n');save();run()}
-function addOne(){const a=$('one').value.trim();if(!a)return;const q=$('oneq').value.trim();appendLines([q?a+' ; '+q:a]);$('one').value='';$('oneq').value='';$('one').focus();toast('Добавлено: '+a)}
+function listKeys(){const set=new Set();for(const l of $('paste').value.split(/\n/)){const k=norm(l.split(/[;\t]|\s{2,}/)[0]);if(k)set.add(k)}return set}
+function appendLines(arr){const t=$('paste');const have=listKeys();const add=[];let dup=0;
+  for(const l of arr){const k=norm(l.split(/[;\t]|\s{2,}/)[0]);if(!k)continue;if(have.has(k)){dup++;continue}have.add(k);add.push(l)}
+  const cur=t.value.replace(/\s+$/,'');if(add.length)t.value=(cur?cur+'\n':'')+add.join('\n');save();run();return{added:add.length,dup}}
+function addOne(){const a=$('one').value.replace(/\D/g,'');if(!a)return;
+  if(!VALID.test(a)){toast('Артикул: 8 цифр, начинается на 30–37');$('one').focus();return}
+  const q=$('oneq').value.trim();const r=appendLines([q?a+' ; '+q:a]);$('one').value='';$('oneq').value='';$('one').focus();toast(r.added?'Добавлено: '+a:'Уже есть в списке: '+a)}
 $('addb').onclick=addOne;$('one').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOne()}};$('oneq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addOne()}};
-const CAN={O:'0',Q:'0',D:'0',I:'1',L:'1',S:'5',B:'8',Z:'2',G:'6','|':'1'};
-const canon=t=>String(t).toUpperCase().replace(/\s+/g,'').replace(/[OQDILSBZG|]/g,c=>CAN[c]);
+const CAN={O:'0',o:'0',Q:'0',D:'0',I:'1',l:'1',L:'1','|':'1','!':'1',S:'5',s:'5',B:'8',Z:'2',z:'2',G:'6',b:'6',T:'7',g:'9',q:'9'};
 function extract(text){const map=stockMap();const out=[],seen=new Set();
-  const push=a=>{const k=norm(a);if(k&&!seen.has(k)){seen.add(k);out.push(a)}};
-  const keys=[];if(map.size){const done=new Set();for(const [k,e] of map){if(k.length<4)continue;keys.push({c:canon(k),raw:k===norm(e.raw)?e.raw:e.raw2})}keys.sort((x,y)=>y.c.length-x.c.length)}
+  const push=a=>{if(!seen.has(a)){seen.add(a);out.push(a)}};
+  const fixTok=t=>(t.replace(/\D/g,'').length>=4?t.replace(/[A-Za-z|!]/g,c=>CAN[c]??c):t);
+  const scan=str=>{const r=[];const re=/(?<!\d)3[0-7]\d{6}(?!\d)/g;let m;while(m=re.exec(str))r.push(m[0]);return r};
   for(const line of text.split(/\n/)){if(!line.trim())continue;
-    let L=canon(line),hit=false;
-    for(const k of keys){if(k.c.length>L.length)continue;const p=L.indexOf(k.c);if(p<0)continue;
-      const prev=L[p-1],next=L[p+k.c.length];
-      if(/\d/.test(k.c[0])&&prev&&/\d/.test(prev))continue;if(/\d/.test(k.c[k.c.length-1])&&next&&/\d/.test(next))continue;
-      push(k.raw);hit=true;L=L.slice(0,p)+'#'.repeat(k.c.length)+L.slice(p+k.c.length)}
-    if(hit)continue;
-    for(let t of line.split(/[\s,;|]+/)){t=t.replace(/^[^A-Za-z0-9(]+|[^A-Za-z0-9)]+$/g,'');if(t.length>=4&&/\d/.test(t))push(t)}}
+    const toks=line.split(/\s+/).map(fixTok);
+    let found=scan(toks.join(' ').replace(/[^\d ]/g,' '));
+    if(!found.length){const j=toks.join('').replace(/\D/g,'');if(j.length===8)found=scan(j);
+      for(let i=0;i<toks.length&&!found.length;i++)for(let n=2;n<=4&&i+n<=toks.length&&!found.length;n++){const w=toks.slice(i,i+n).join('').replace(/\D/g,'');if(w.length===8)found=scan(w)}}
+    found.forEach(push)}
+  if(map.size){const known=out.filter(a=>map.has(a)),unknown=out.filter(a=>!map.has(a));return known.concat(unknown)}
   return out}
 async function prep(file){let bmp;try{bmp=await createImageBitmap(file)}catch(e){bmp=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(file)})}
   const sc=Math.min(1,2200/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
@@ -241,11 +255,26 @@ $('fp').onchange=async()=>{const f=$('fp').files[0];if(!f)return;const st=$('ocr
     if(!wk)wk=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')st.textContent='Читаю фото… '+Math.round(m.progress*100)+'%';else if(m.status&&m.status.includes('load'))st.textContent='Загружаю распознавание (только первый раз)…'}});
     const img=await prep(f);const {data:{text}}=await wk.recognize(img);const arts=extract(text);
     if(!arts.length){st.textContent='На фото не нашлось артикулов. Попробуйте снять ближе и ровнее.';return}
-    appendLines(arts);st.textContent='✓ С фото добавлено артикулов: '+arts.length+'. Проверьте список ниже — можно исправить.';$('b2').classList.add('done')
+    const r=appendLines(arts);st.textContent='✓ С фото найдено артикулов: '+arts.length+', добавлено новых: '+r.added+(r.dup?' (повторы пропущены: '+r.dup+')':'')+'. Проверьте список ниже.';$('b2').classList.add('done')
   }catch(e){st.textContent='Не получилось прочитать фото. Попробуйте ещё раз.'}finally{$('fp').value=''}};
-$('demo').onclick=()=>{setup('stock',[['Артикул','Наименование','Остаток'],['A-1001','Фильтр масляный',24],['A-1002','Фильтр воздушный',3],['B-2050','Колодки тормозные',0],['C-3300','Свеча зажигания',120],['D-0450','Ремень ГРМ',7]],'пример_склад.xlsx');$('paste').value='A-1001\nA-1002 ; 5\nB-2050\nC-3300 ; 40\nX-9999';save();run();toast('Загружен пример');$('out').scrollIntoView({behavior:'smooth'})};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,vOn=false,vbuf='';
+try{const v=localStorage.getItem('sk_vlang');if(v)$('vlang').value=v}catch(e){}
+$('vlang').onchange=()=>{try{localStorage.setItem('sk_vlang',$('vlang').value)}catch(e){}if(vOn){stopV();startV()}};
+const NEXT=/(следующ\S*|наступн\S*|następn\S*|nastepn\S*|next|далі|дальше|dalej)/i;
+const showBuf=()=>{$('vbuf').textContent=vbuf?vbuf.replace(/(\d{2})(?=\d)/g,'$1 '):'—'};
+function flush(force){if(!vbuf)return;if(VALID.test(vbuf)){const r=appendLines([vbuf]);toast(r.added?'Добавлено: '+vbuf:'Уже есть: '+vbuf);vbuf=''}else if(force||vbuf.length>=8){toast('Не похоже на артикул: '+vbuf);vbuf=''}showBuf()}
+function feed(text){for(const part of text.split(NEXT)){if(!part)continue;if(NEXT.test(part)){NEXT.lastIndex=0;flush(true);continue}
+  for(const ch of part.replace(/[^\d]/g,'')){vbuf+=ch;if(vbuf.length===8)flush(false)}}showBuf()}
+function startV(){rec=new SR();rec.lang=$('vlang').value;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)feed(t);else interim+=t}$('vheard').textContent=interim?'Слышу: '+interim:'Говорите артикул…'};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Нет доступа к микрофону');stopV()}};
+  rec.onend=()=>{if(vOn){try{rec.start()}catch(e){}}};
+  try{rec.start();vOn=true;$('mic').classList.add('on');$('mic').textContent='Остановить';$('vbox').hidden=false;showBuf()}catch(e){toast('Не удалось включить микрофон')}}
+function stopV(){vOn=false;try{rec&&rec.stop()}catch(e){}$('mic').classList.remove('on');$('mic').textContent='Диктовать голосом';$('vbox').hidden=true;if(vbuf&&vbuf.length<8)toast('Не дописан артикул: '+vbuf);vbuf=''}
+$('mic').onclick=()=>{if(!SR){toast('Голос не поддерживается здесь — нажмите микрофон на клавиатуре в поле «Артикул»');$('one').focus();return}vOn?stopV():startV()};
+$('demo').onclick=()=>{setup('stock',[['Артикул Эпицентр','Артикул','ТМЦ','Остаток'],['30531065','LED-A60-12274(ST)','LED лампа A60 12W E27',24],['30529645','LED-HP-20274(P)','LED лампа 20W E27',3],['30736075','BL-CR2032-EE(1)','Батарейка CR2032',0],['31736072','BL-AAA-EE(10)','Батарейка AAA 10шт',120],['36529643','LED-HP-40276(P)','LED лампа 40W E27',7]],'пример_склад.xlsx');$('paste').value='30531065\n30529645 ; 5\n30736075\n31736072 ; 40\n37999999';save();run();toast('Загружен пример');$('out').scrollIntoView({behavior:'smooth'})};
 if(S.stock===null)run();
-$('oSp').onchange=run;$('oZ').onchange=run;
+$('oSp').onchange=run;
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
